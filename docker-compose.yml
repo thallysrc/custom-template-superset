@@ -1,0 +1,48 @@
+services:
+  redis:
+    image: redis:7
+    container_name: superset_redis
+    restart: unless-stopped
+
+  db:
+    image: postgres:15
+    container_name: superset_db
+    environment:
+      POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: superset
+    volumes:
+      - superset_db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  superset:
+    build: .
+    container_name: superset
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: "change_me_now"
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py
+      - ./custom_templates:/app/pythonpath/custom_templates
+      - ./custom_templates/appbuilder/general/security/login_oauth.html:/app/.venv/lib/python3.10/site-packages/flask_appbuilder/templates/appbuilder/general/security/login_oauth.html
+    command: >
+      /bin/sh -c "
+      superset db upgrade &&
+      superset fab create-admin
+        --username admin
+        --firstname Admin
+        --lastname User
+        --email admin@local
+        --password admin || true &&
+      superset init &&
+      superset run -h 0.0.0.0 -p 8088
+      "
+    restart: unless-stopped
+
+volumes:
+  superset_db_data:
