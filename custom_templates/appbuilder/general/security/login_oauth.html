@@ -11,38 +11,21 @@
       <div class="panel-body">
         <div class="oauth-providers">
           {% for provider in providers %}
-            <button
+            <a
               id="btn-signin-{{ provider.name }}"
               class="btn btn-primary btn-block"
-              type="button"
+              href="{{ appbuilder.get_url_for_login }}{{ provider.name }}?next={{ request.args.get('next', '') | urlencode }}"
             >
               {% if provider.icon %}
                 <i class="fa {{ provider.icon }}"></i>
               {% endif %}
               {{ provider.label or provider.name }}
-            </button>
+            </a>
           {% endfor %}
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<script type="text/javascript">
-  var baseLoginUrl = "{{ appbuilder.get_url_for_login }}";
-  var next = "?next=" + "{{ request.args.get('next', '') | urlencode }}";
-
-  function signin(provider) {
-    window.location.href = baseLoginUrl + provider + next;
-  }
-
-  {% for provider in providers %}
-  document
-    .getElementById("btn-signin-{{ provider.name }}")
-    .addEventListener("click", function () {
-      signin("{{ provider.name }}");
-    });
-  {% endfor %}
-</script>
 
 {% endblock %}
